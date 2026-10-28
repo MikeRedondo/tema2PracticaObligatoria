@@ -19,6 +19,6 @@ void main() {
     // Mostramos la nota del trabajo.
     IO.println("Carmen y Mike van a sacar un %.1f en la práctica obligatoria. ¡Olé olé!".formatted(nota));
 
-    // Prueba de branch del mike
+    // Prueba de branch del mike.
     boolean aprobados = true;
 }
