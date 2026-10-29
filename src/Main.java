@@ -2,7 +2,21 @@
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 void main() {
 
-    IO.println("A ver si me dejas trabajar ya");
+    // Menú principal.
 
-    IO.println("Vamos mejorando");
+    int opcion;
+
+    IO.println("""
+            ZONA AZUL DE MARTOS
+            
+            Introduzca un número para elegir una opción:
+            1. Obtener un ticket
+            2. Anular una multa
+            3. Consultar fecha y hora actual, tarifas y horarios
+            4. Menú de administrador
+            """);
+
+    do {
+
+    } while (opcion < 1 || opcion > 4);
 }
