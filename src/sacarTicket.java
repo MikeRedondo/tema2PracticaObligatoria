@@ -9,7 +9,7 @@ void main() {
 
     // Aquí empieza mi código.
 
-    LocalDateTime horaInicioTicket, horaFinTicket;
+    LocalDateTime inicioTicket, finTicket;
     final int SEGUNDOS_TRAMO_1 = 900, SEGUNDOS_TRAMO_2 = 1790, SEGUNDOS_TRAMO_3 = 3571, SEGUNDOS_TRAMO_4 = 5352, SEGUNDOS_TRAMO_5 = 7200;
     int duracionTicket = 0;
     boolean residente = false, confirmarResidente = false, confirmarCompra = false;
@@ -17,9 +17,13 @@ void main() {
     double dineroIntroducido, precioTramo1, precioTramo2, precioTramo3, precioTramo4, precioTramo5;
     String respuestaResidente, respuestaCompra;
 
-    // Inicializamos la hora a la que se saca el ticket.
+    // Inicializamos la hora a la que se saca el ticket y limpiamos la pantalla.
 
-    horaInicioTicket = LocalDateTime.now();
+    inicioTicket = LocalDateTime.now();
+
+    for (int i = 0; i < 100; i++) {
+        IO.println("");
+    }
 
     // Preguntamos si el usuario es residente.
 
@@ -67,7 +71,7 @@ void main() {
             01:29:12    %.2f €
             02:00:00    %.2f €
             """.formatted(precioTramo1, precioTramo2, precioTramo3, precioTramo4, precioTramo5));
-        IO.println("Hora de inicio del ticket: " + horaInicioTicket);
+        IO.println("Hora de inicio del ticket: " + inicioTicket);
 
         dineroIntroducido = Double.parseDouble(IO.readln("Introduce una cantidad de dinero: "));
 
@@ -89,7 +93,7 @@ void main() {
         }
     } while (dineroIntroducido < precioTramo1);
 
-    horaFinTicket = horaInicioTicket.plusSeconds(duracionTicket);
+    finTicket = inicioTicket.plusSeconds(duracionTicket);
 
     // Limpiamos la pantalla, mostramos un resumen del pago y la duración del ticket y pedimos confirmación al usuario.
 
@@ -102,8 +106,8 @@ void main() {
     do {
         IO.println("Dinero introducido: %.2f €".formatted(dineroIntroducido));
         IO.println("Duración del ticket: %d segundos".formatted(duracionTicket));
-        IO.println("Hora de inicio del ticket: " + horaInicioTicket);
-        IO.println("Hora de fin del ticket:    " + horaFinTicket);
+        IO.println("Hora de inicio del ticket: " + inicioTicket);
+        IO.println("Hora de fin del ticket:    " + finTicket);
 
         respuestaCompra = IO.readln("¿Confirmas el pago? (S/N) ");
 
