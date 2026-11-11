@@ -1,13 +1,14 @@
 void main() {
 
     // Declaramos e inicializamos variables.
-
     char respuesta = 'X';
-    boolean preguntaTerminada = false;
-    LocalDateTime inicioTicket = null;
+    boolean preguntaTerminada = false, residente = false;
+    LocalDateTime inicioTicket = null, finTicket = null;
+    int contadorTickets = 0;
+    double contadorIngresos = 0;
+
 
     // Preguntamos al usuario si quiere usar la fecha y hora actual o simularla.
-
     do {
         for (int i = 0; i < 100; i++) { // Limpiamos la pantalla.
             IO.println("");
@@ -17,7 +18,7 @@ void main() {
 
         if (Character.toLowerCase(respuesta) == 's') { // Usamos la fecha y hora actual.
             inicioTicket = LocalDateTime.now();
-            preguntaTerminada = true;
+            preguntaTerminada = true; // Forzamos la salida del bucle.
 
         } else if (Character.toLowerCase(respuesta) == 'n') { // Vamos a simular la fecha y hora.
 
@@ -39,7 +40,7 @@ void main() {
             inicioTicket = LocalDateTime.parse(fechaSimuladaString);
             IO.println("Fecha simulada: " + inicioTicket);
 
-            preguntaTerminada = true;
+            preguntaTerminada = true; // Forzamos la salida del bucle.
 
         } else {
             IO.readln("ERROR: Respuesta inválida. Pulsa enter para volver a intentarlo.");
@@ -47,12 +48,10 @@ void main() {
     } while (!preguntaTerminada);
 
     // Reiniciamos las variables que vamos a reutilizar.
-
     respuesta = 'X';
     preguntaTerminada = false;
 
-    // Extraemos de la fecha y hora seleccionada todas las variables que nos harán falta más adelante.
-
+    // Extraemos de la fecha y hora de inicio todas las variables necesarias.
     int anioInicio = inicioTicket.getYear();
     int mesInicio = inicioTicket.getMonthValue();
     int diaMesInicio = inicioTicket.getDayOfMonth();
@@ -74,10 +73,10 @@ void main() {
     // Fecha y hora de inicio en formato fácil de leer. 0d rellena con ceros a la izquierda, y 2d indica la longitud del número.
     String inicioTicketFormateado = "%02d:%02d:%02d del %02d-%02d-%d, %s".formatted(horaInicio, minutoInicio, segundoInicio, diaMesInicio, mesInicio, anioInicio, textoDiaSemanaInicio);
 
+    // Fecha y hora de la obtención del ticket en formato fácil de leer. Lo necesitamos para la impresión del ticket final, ya que la hora de inicio puede ser modificada más adelante.
+    String obtencionTicketFormateado = inicioTicketFormateado;
+
     // Preguntamos si el usuario es residente.
-
-    boolean residente = false; // Declaramos la variable.
-
     do {
         for (int i = 0; i < 100; i++) { // Limpiamos la pantalla.
             IO.println("");
@@ -87,22 +86,18 @@ void main() {
 
         if (Character.toLowerCase(respuesta) == 's') {
             residente = true;
-            preguntaTerminada = true;
+            preguntaTerminada = true; // Forzamos la salida del bucle.
 
         } else if (Character.toLowerCase(respuesta) == 'n') {
-            preguntaTerminada = true;
+            residente = false;
+            preguntaTerminada = true; // Forzamos la salida del bucle.
 
         } else {
             IO.readln("ERROR: Respuesta inválida. Pulsa enter para volver a intentarlo.");
         }
     } while (!preguntaTerminada);
 
-    // Reiniciamos las variables que vamos a reutilizar.
-    respuesta = 'X';
-    preguntaTerminada = false;
-
     // Establecemos las tarifas según si el usuario es residente o no.
-
     double precioTramo1 = (residente ? 0.10 : 0.25);
     double precioTramo2 = (residente ? 0.20 : 0.45);
     double precioTramo3 = (residente ? 0.40 : 0.85);
@@ -110,7 +105,6 @@ void main() {
     double precioTramo5 = (residente ? 0.80 : 1.70);
 
     // Mostramos las tarifas, pedimos al usuario que introduzca una cantidad de dinero y la comparamos con los precios de cada tramo.
-
     final int SEGUNDOS_TRAMO_1 = 900, SEGUNDOS_TRAMO_2 = 1790, SEGUNDOS_TRAMO_3 = 3571, SEGUNDOS_TRAMO_4 = 5352, SEGUNDOS_TRAMO_5 = 7200;
     double dineroIntroducido;
     int duracionTicketSegundos = 0;
@@ -127,15 +121,16 @@ void main() {
             %.2f €             00:15:00             Lunes a viernes | 09:00 - 14:00 | 17:00 - 21:00
             %.2f €             00:29:50             Sábados         | 09:00 - 14:00 |
             %.2f €             00:59:31
-            %.2f €             01:29:12
-            %.2f €             02:00:00             Fecha y hora actual: %s
+            %.2f €             01:29:12             Fecha y hora actual:
+            %.2f €             02:00:00             %s
             """.formatted(precioTramo1, precioTramo2, precioTramo3, precioTramo4, precioTramo5, inicioTicketFormateado));
 
         dineroIntroducido = Double.parseDouble(IO.readln("Introduce una cantidad de euros: ").replace(',', '.'));
 
-        if (dineroIntroducido < precioTramo1) {
+        if (dineroIntroducido < precioTramo1) { // Si se introduce dinero insuficiente.
             IO.readln("ERROR: Cantidad insuficiente. Pulsa enter para volver a intentarlo.");
 
+            // Comparamos con cada tramo.
         } else if (dineroIntroducido < precioTramo2) {
             duracionTicketSegundos = SEGUNDOS_TRAMO_1;
         } else if (dineroIntroducido < precioTramo3) {
@@ -150,83 +145,149 @@ void main() {
     } while (dineroIntroducido < precioTramo1);
 
     // Comprobamos el día de la semana para determinar los horarios.
-
-    LocalDateTime finTicket;
-
     switch (diaSemanaInicio) {
-        case 1, 2, 3, 4, 5 -> { // De lunes a viernes.
+        case 1, 2, 3, 4, 5: // De lunes a viernes.
 
             if (horaInicio < 9) { // Antes del horario de mañanas.
                 inicioTicket = inicioTicket.withHour(9).withMinute(0).withSecond(0); // Forzamos a que el ticket empiece a las 9 de la mañana.
                 finTicket = inicioTicket.plusSeconds(duracionTicketSegundos);
-
-                IO.println(inicioTicket);
-                IO.println(finTicket);
 
             } else if (horaInicio < 14) { // Horario de mañanas.
                 finTicket = inicioTicket.plusSeconds(duracionTicketSegundos);
                 // Si el ticket terminase después del horario de mañanas, nos saltamos las 3 horas hasta el horario de tardes.
                 if (finTicket.getHour() >= 14) finTicket = finTicket.plusHours(3);
 
-                IO.println(inicioTicket);
-                IO.println(finTicket);
-
             } else if (horaInicio < 17) { // Antes del horario de tardes.
                 inicioTicket = inicioTicket.withHour(17).withMinute(0).withSecond(0); // Forzamos a que el ticket empiece a las 17 de la tarde.
                 finTicket = inicioTicket.plusSeconds(duracionTicketSegundos);
-
-                IO.println(inicioTicket);
-                IO.println(finTicket);
 
             } else if (horaInicio < 21){ // Horario de tardes.
                 finTicket = inicioTicket.plusSeconds(duracionTicketSegundos);
                 // Si el ticket terminase después del horario de tardes, nos saltamos las 12 horas hasta el horario de mañanas del día siguiente.
                 if (finTicket.getHour() >= 21) finTicket = finTicket.plusHours(12);
 
-                IO.println(inicioTicket);
-                IO.println(finTicket);
-
             } else { // Después del horario de tardes.
                 inicioTicket = inicioTicket.withHour(9).withMinute(0).withSecond(0).plusDays(1); // Forzamos a que el ticket empiece a las 9 de la mañana del día siguiente.
                 finTicket = inicioTicket.plusSeconds(duracionTicketSegundos);
-
-                IO.println(inicioTicket);
-                IO.println(finTicket);
             }
-        }
-        case 6 -> { // Los sábados.
+            break;
+
+        case 6: // Los sábados.
 
             if (horaInicio < 9) { // Antes del horario de mañanas.
                 inicioTicket = inicioTicket.withHour(9).withMinute(0).withSecond(0); // Forzamos a que el ticket empiece a las 9 de la mañana.
                 finTicket = inicioTicket.plusSeconds(duracionTicketSegundos);
-
-                IO.println(inicioTicket);
-                IO.println(finTicket);
 
             } else if (horaInicio < 14) { // Horario de mañanas.
                 finTicket = inicioTicket.plusSeconds(duracionTicketSegundos);
                 // Si el ticket terminase después del horario de mañanas, nos saltamos las 43 horas hasta el horario de mañanas del lunes siguiente.
                 if (finTicket.getHour() >= 14) finTicket = finTicket.plusHours(43);
 
-                IO.println(inicioTicket);
-                IO.println(finTicket);
-
             } else { // Después del horario de mañanas.
                 inicioTicket = inicioTicket.withHour(9).withMinute(0).withSecond(0).plusDays(2); // Forzamos a que el ticket empiece a las 9 de la mañana del lunes siguiente.
                 finTicket = inicioTicket.plusSeconds(duracionTicketSegundos);
-
-                IO.println(inicioTicket);
-                IO.println(finTicket);
             }
-        }
-        case 7 -> { // Los domingos.
+            break;
+
+        case 7: // Los domingos.
             inicioTicket = inicioTicket.withHour(9).withMinute(0).withSecond(0).plusDays(1); // Forzamos a que el ticket empiece a las 9 de la mañana del día siguiente.
             finTicket = inicioTicket.plusSeconds(duracionTicketSegundos);
+            break;
 
-            IO.println(inicioTicket);
-            IO.println(finTicket);
-        }
-        default -> IO.println("DÍA NO VÁLIDO");
-
+        default:
+            IO.println("DÍA NO VÁLIDO");
     }
+
+    // Actualizamos las variables de la fecha y hora de inicio que hayan podido modificarse.
+    anioInicio = inicioTicket.getYear();
+    mesInicio = inicioTicket.getMonthValue();
+    diaMesInicio = inicioTicket.getDayOfMonth();
+    diaSemanaInicio = inicioTicket.getDayOfWeek().getValue();
+    textoDiaSemanaInicio = switch (diaSemanaInicio) {
+        case 1 -> "lunes";
+        case 2 -> "martes";
+        case 3 -> "miércoles";
+        case 4 -> "jueves";
+        case 5 -> "viernes";
+        case 6 -> "sábado";
+        case 7 -> "domingo";
+        default -> "DÍA NO VÁLIDO";
+    };
+    horaInicio = inicioTicket.getHour();
+    minutoInicio = inicioTicket.getMinute();
+    segundoInicio = inicioTicket.getSecond();
+
+    // Fecha y hora de inicio en formato fácil de leer. 0d rellena con ceros a la izquierda, y 2d indica la longitud del número.
+    inicioTicketFormateado = "%02d:%02d:%02d del %02d-%02d-%d, %s".formatted(horaInicio, minutoInicio, segundoInicio, diaMesInicio, mesInicio, anioInicio, textoDiaSemanaInicio);
+
+    // Extraemos de la fecha y hora de fin todas las variables necesarias.
+    int anioFin = finTicket.getYear();
+    int mesFin = finTicket.getMonthValue();
+    int diaMesFin = finTicket.getDayOfMonth();
+    int diaSemanaFin = finTicket.getDayOfWeek().getValue();
+    String textoDiaSemanaFin = switch (diaSemanaFin) {
+        case 1 -> "lunes";
+        case 2 -> "martes";
+        case 3 -> "miércoles";
+        case 4 -> "jueves";
+        case 5 -> "viernes";
+        case 6 -> "sábado";
+        case 7 -> "domingo";
+        default -> "DÍA NO VÁLIDO";
+    };
+    int horaFin = finTicket.getHour();
+    int minutoFin = finTicket.getMinute();
+    int segundoFin = finTicket.getSecond();
+
+    // Fecha y hora de fin en formato fácil de leer. 0d rellena con ceros a la izquierda, y 2d indica la longitud del número.
+    String finTicketFormateado = "%02d:%02d:%02d del %02d-%02d-%d, %s".formatted(horaFin, minutoFin, segundoFin, diaMesFin, mesFin, anioFin, textoDiaSemanaFin);
+
+    // Reiniciamos las variables que vamos a reutilizar.
+    respuesta = 'X';
+    preguntaTerminada = false;
+
+    // Pedimos al usuario confirmar la operación.
+    do {
+        for (int i = 0; i < 100; i++) { // Limpiamos la pantalla.
+            IO.println("");
+        }
+
+        IO.println("""
+                Dinero introducido:          %.2f €
+                Inicio de estacionamiento:   %s
+                Fin de estacionamiento:      %s""".formatted(dineroIntroducido, inicioTicketFormateado, finTicketFormateado));
+
+        respuesta = IO.readln("\n¿Confirmas la operación? (S/N) ").charAt(0);
+
+        if (Character.toLowerCase(respuesta) == 's') {
+            contadorTickets++;
+            contadorIngresos += dineroIntroducido;
+
+            for (int i = 0; i < 100; i++) { // Limpiamos la pantalla.
+                IO.println("");
+            }
+
+            // Mostramos el ticket.
+            IO.readln("""
+                    ¡Operación completada!
+                    Imprimiendo ticket...
+                    
+                    Fin de estacionamiento:        %s
+                    Importe pagado:                %.2f €
+                    Número de ticket:              INCLUIR NÚMERO
+                    Fecha de obtención del ticket: %s
+                    
+                    Ayuntamiento de Martos
+                    
+                    Pulsa enter para volver al menú principal.""".formatted(finTicketFormateado, dineroIntroducido, obtencionTicketFormateado));
+            preguntaTerminada = true; // Forzamos la salida del bucle.
+
+        } else if (Character.toLowerCase(respuesta) == 'n') {
+            IO.readln("Operación cancelada. Pulsa enter para volver al menú principal.");
+            preguntaTerminada = true; // Forzamos la salida del bucle.
+
+        } else {
+            IO.readln("ERROR: Respuesta inválida. Pulsa enter para volver a intentarlo.");
+        }
+    } while (!preguntaTerminada);
 }
