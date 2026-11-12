@@ -15,4 +15,8 @@ void main() {
             3. Consultar fecha y hora actual, tarifas y horarios
             4. Menú de administrador
             """);
+
+    do {
+
+    } while (opcion < 1 || opcion > 4);
 }
