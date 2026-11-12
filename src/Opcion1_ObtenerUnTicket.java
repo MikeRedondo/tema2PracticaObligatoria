@@ -5,7 +5,7 @@ void main() {
     boolean preguntaTerminada = false, residente = false;
     LocalDateTime inicioTicket = null, finTicket = null;
     int contadorTickets = 0;
-    double contadorIngresos = 0;
+    BigDecimal contadorIngresos = BigDecimal.valueOf(0);
 
 
     // Preguntamos al usuario si quiere usar la fecha y hora actual o simularla.
@@ -98,15 +98,15 @@ void main() {
     } while (!preguntaTerminada);
 
     // Establecemos las tarifas según si el usuario es residente o no.
-    double precioTramo1 = (residente ? 0.10 : 0.25);
-    double precioTramo2 = (residente ? 0.20 : 0.45);
-    double precioTramo3 = (residente ? 0.40 : 0.85);
-    double precioTramo4 = (residente ? 0.60 : 1.25);
-    double precioTramo5 = (residente ? 0.80 : 1.70);
+    BigDecimal precioTramo1 = BigDecimal.valueOf((residente ? 0.10 : 0.25));
+    BigDecimal precioTramo2 = BigDecimal.valueOf((residente ? 0.20 : 0.45));
+    BigDecimal precioTramo3 = BigDecimal.valueOf((residente ? 0.40 : 0.85));
+    BigDecimal precioTramo4 = BigDecimal.valueOf((residente ? 0.60 : 1.25));
+    BigDecimal precioTramo5 = BigDecimal.valueOf((residente ? 0.80 : 1.70));
 
     // Mostramos las tarifas, pedimos al usuario que introduzca una cantidad de dinero y la comparamos con los precios de cada tramo.
     final int SEGUNDOS_TRAMO_1 = 900, SEGUNDOS_TRAMO_2 = 1790, SEGUNDOS_TRAMO_3 = 3571, SEGUNDOS_TRAMO_4 = 5352, SEGUNDOS_TRAMO_5 = 7200;
-    double dineroIntroducido;
+    BigDecimal dineroIntroducido;
     int duracionTicketSegundos = 0;
 
     do {
@@ -125,24 +125,25 @@ void main() {
             %.2f €             02:00:00             %s
             """.formatted(precioTramo1, precioTramo2, precioTramo3, precioTramo4, precioTramo5, inicioTicketFormateado));
 
-        dineroIntroducido = Double.parseDouble(IO.readln("Introduce una cantidad de euros: ").replace(',', '.'));
+        // Pedimos el dinero conviertiendo ',' en '.' para evitar un fallo según como el usuario introduzca la cantidad
+        dineroIntroducido = BigDecimal.valueOf(Double.parseDouble(IO.readln("Introduce una cantidad de euros: ").replace(',', '.')));
 
-        if (dineroIntroducido < precioTramo1) { // Si se introduce dinero insuficiente.
+        if (dineroIntroducido.compareTo(precioTramo1) < 0 ) { // Si se introduce dinero insuficiente.
             IO.readln("ERROR: Cantidad insuficiente. Pulsa enter para volver a intentarlo.");
 
             // Comparamos con cada tramo.
-        } else if (dineroIntroducido < precioTramo2) {
+        } else if (dineroIntroducido.compareTo(precioTramo2) < 0) {
             duracionTicketSegundos = SEGUNDOS_TRAMO_1;
-        } else if (dineroIntroducido < precioTramo3) {
+        } else if (dineroIntroducido.compareTo(precioTramo3) < 0) {
             duracionTicketSegundos = SEGUNDOS_TRAMO_2;
-        } else if (dineroIntroducido < precioTramo4) {
+        } else if (dineroIntroducido.compareTo(precioTramo4) < 0) {
             duracionTicketSegundos = SEGUNDOS_TRAMO_3;
-        } else if (dineroIntroducido < precioTramo5) {
+        } else if (dineroIntroducido.compareTo(precioTramo5) < 0) {
             duracionTicketSegundos = SEGUNDOS_TRAMO_4;;
         } else {
             duracionTicketSegundos = SEGUNDOS_TRAMO_5;
         }
-    } while (dineroIntroducido < precioTramo1);
+    } while (dineroIntroducido.compareTo(precioTramo1) < 0);
 
     // Comprobamos el día de la semana para determinar los horarios.
     switch (diaSemanaInicio) {
@@ -261,7 +262,7 @@ void main() {
 
         if (Character.toLowerCase(respuesta) == 's') {
             contadorTickets++;
-            contadorIngresos += dineroIntroducido;
+            contadorIngresos.add(dineroIntroducido);
 
             for (int i = 0; i < 100; i++) { // Limpiamos la pantalla.
                 IO.println("");
