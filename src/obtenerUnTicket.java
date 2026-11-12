@@ -1,7 +1,8 @@
 void main() {
 
     LocalDateTime inicioTicket, finTicket;
-    final int SEGUNDOS_TRAMO_1 = 900, SEGUNDOS_TRAMO_2 = 1790, SEGUNDOS_TRAMO_3 = 3571, SEGUNDOS_TRAMO_4 = 5352, SEGUNDOS_TRAMO_5 = 7200;
+    final int SEGUNDOS_TRAMO_1 = 900, SEGUNDOS_TRAMO_2 = 1790, SEGUNDOS_TRAMO_3 = 3571, SEGUNDOS_TRAMO_4 = 5352,
+            SEGUNDOS_TRAMO_5 = 7200;
     int duracionTicket = 0, horasDuracion = 0, minutosDuracion = 0, segundosDuracion = 0;
     boolean residente = false, confirmarResidente = false, confirmarCompra = false;
     final int INICIO_MANIANAS = 9, FIN_MANIANAS = 14, INICIO_TARDES = 17, FIN_TARDES = 21;
@@ -150,7 +151,7 @@ void main() {
             // de ticket
 
             int numBaseTicket = Integer.parseInt(horaInicioFormateada.substring(0,2) +
-                    horaInicioFormateada.substring(3,5));
+                    horaInicioFormateada.substring(3,5) + horaInicioFormateada.substring(6,8));
 
             // Multiplicamos numBaseTicket por 7 y luego lo dividimos por 26 (asi el resto dará un numero de 0 a 25,
             // numero de letras que tenemos en ABECEDARIO
@@ -169,18 +170,40 @@ void main() {
 
             if (residente) {
 
-                identificadorTicket = ("Numero de ticket: MA-" + numBaseTicket + "-R" + letraControl);
+                identificadorTicket = ("MA-" + numBaseTicket + "-R" + letraControl);
 
             } else {
 
-                identificadorTicket = ("Numero de ticket: MA-" + numBaseTicket + "-X" + letraControl);
+                identificadorTicket = ("MA-" + numBaseTicket + "-X" + letraControl);
             }
 
-            // Imprimimos el ticket completo
+            // Imprimimos el ticket completo TODO queda por añadir la fecha inicio y fin
 
+            IO.println("""
+                    
+                            +======================================+
+                            |        AYUNTAMIENTO DE MARTOS        |
+                            |     Plaza de la Fuente Nueva, 1      |
+                            |         23600 Martos (Jaén)          |
+                            +======================================+
+                            |      ZONA AZUL - ESTACIONAMIENTO     |
+                            +--------------------------------------+
+                            | Ticket n.:     %-22s|
+                            | Emitido el:    fecha inicio          |
+                            | Hora inicio:   %-22s|
+                            +--------------------------------------+
+                            | Importe:       %-1.2f €                |
+                            | Vence el dia:  fecha fin             |
+                            | Hora de fin:   %-22s|
+                            +======================================+
+                            |     CONSERVE ESTE TICKET VISIBLE     |
+                            |         GRACIAS POR SU VISITA        |
+                            +======================================+
+                    
+                    
+                    """.formatted(identificadorTicket, horaInicioFormateada, dineroIntroducido, finTicketFormateado));
 
-
-
+            // Fin de general el ticket
 
 
 
