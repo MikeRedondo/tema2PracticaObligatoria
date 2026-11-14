@@ -11,13 +11,16 @@ void main() {
 
     int opcion = 0 ;
     boolean apagar = false, volverMenuPrincipal = false;
-    int contadorTickets = 0;
-    BigDecimal contadorIngresos = BigDecimal.valueOf(0);
+    int contadorTickets = 0, contadorMultas = 0;
+    BigDecimal contadorIngresos = BigDecimal.valueOf(0), contadorIngresosMultas = BigDecimal.valueOf(0);
+    final String ABECEDARIO = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"; // De aquí se sacará la letra de control para el número del ticket.
 
 
     do {
 
         do {
+
+            opcion = 0;
 
             IO.println("""
                     +============================================================+
@@ -43,18 +46,14 @@ void main() {
 
             // Lee la opcion elegida por el usuario
 
-            opcion = Integer.parseInt(IO.readln("Elija una opcion para continuar (1 - 4): "));
+            opcion = Integer.parseInt(IO.readln("Elija una opción para continuar (1 - 4): "));
 
-            if (opcion < 1 || opcion > 4) IO.println("Opcion no valida. Tiene que estar entre 1 y 4");
+            if (opcion < 1 || opcion > 4) IO.println("Opción no valida. Tiene que estar entre 1 y 4");
 
 
         } while (opcion < 1 || opcion > 4);
 
         switch (opcion) {
-
-
-
-
 
             case 1 -> {
                 // Hacer operaciones de obtener ticket
@@ -195,8 +194,7 @@ void main() {
                 +===========================================================================+
             """.formatted(precioTramo1, precioTramo2, precioTramo3, precioTramo4, precioTramo5, inicioTicketFormateado));
 
-                    // Pedimos el dinero conviertiendo ',' en '.' para evitar un fallo según como el usuario introduzca
-                    // la cantidad
+                    // Pedimos el dinero convirtiendo ',' en '.' para evitar un fallo según como el usuario introduzca la cantidad
 
                     dineroIntroducido = BigDecimal.valueOf(Double.parseDouble(IO.readln
                             ("Introduce una cantidad de euros: ").replace(',', '.')));
@@ -346,17 +344,15 @@ void main() {
                             IO.println("");
                         }
 
-                        // A partir de aqui empieza la lógica de generar el numero de ticket
+                        // A partir de aquí empieza la lógica de generar el número de ticket
 
-                        final String ABECEDARIO = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"; // De aquí se sacará la letra de control
-
-                        // Cogemos las horas y minutos del inicio del ticket y lo juntamos, eso será el numero base de numero
+                        // Cogemos las horas y minutos del inicio del ticket y lo juntamos, eso será el número base de número
                         // de ticket
 
                         numBaseTicket = (horaInicio * 10000) + (minutoInicio * 100) + (segundoInicio);
 
-                        // Multiplicamos numBaseTicket por 7 y luego lo dividimos por 26 (asi el resto dará un numero de 0 a 25,
-                        // numero de letras que tenemos en ABECEDARIO
+                        // Multiplicamos numBaseTicket por 7 y luego lo dividimos por 26 (asi el resto dará un número de 0 a 25,
+                        // número de letras que tenemos en ABECEDARIO
 
                         posicionAbecedario = (numBaseTicket * 7) % 26;
 
@@ -364,17 +360,14 @@ void main() {
 
                         letraControl = ABECEDARIO.charAt(posicionAbecedario);
 
-                        // Para el numero de ticket, añadimos una R para residentes y una X para no Residentes
+                        // Añadimos un 0 antes de numBaseTicket si la hora es un solo dígito para que todos los códigos tengan
+                        // la misma longitud.
+                        if (horaInicio < 10) identificadorTicket = "MA-0" + numBaseTicket;
+                        else identificadorTicket = "MA-" + numBaseTicket;
 
-
-                        if (residente) {
-
-                            identificadorTicket = ("MA-" + numBaseTicket + "-R" + letraControl);
-
-                        } else {
-
-                            identificadorTicket = ("MA-" + numBaseTicket + "-X" + letraControl);
-                        }
+                        // Para el número de ticket, añadimos una R para residentes y una X para no Residentes
+                        if (residente) identificadorTicket = identificadorTicket + "-R" + letraControl;
+                        else identificadorTicket = identificadorTicket + "-X" + letraControl;
 
                         IO.println("¡Operación completada!");
                         IO.print("Imprimiendo ticket");
@@ -434,15 +427,16 @@ void main() {
                         IO.readln("Operación cancelada. Pulsa enter para volver al menú principal.");
                         preguntaTerminada = true; // Forzamos la salida del bucle.
 
+                        // Limpiamos pantalla
+                        for (int i = 0; i < 100; i++) {
+                            IO.println("");
+                        }
+
                     } else {
                         IO.readln("ERROR: Respuesta inválida. Pulsa enter para volver a intentarlo.");
                     }
                 } while (!preguntaTerminada);
             }
-
-
-
-
 
 
             case 2 -> {
@@ -457,38 +451,210 @@ void main() {
                 // Pintamos el nuevo menú de anular multas dentro de un do while para que se repita mientras que el usuario no
                 // quiera volver al menú principal
 
-                // Preguntamos cual es el identificador del ticket y validamos que haya sido producida por nuestro parquímetro
-
-                String ticketMultaIntroducido = "";
-                boolean ticketMultaCorrecto = false;
+                volverMenuPrincipal = false; // Reseteamos la variable
 
                 do {
+                    do {
 
-                    ticketMultaIntroducido = IO.readln("Introduzca su número de ticket: ");
+                        opcion = 0;
 
-                    // Comprobar que la letra de control introducida
+                        IO.println("""
+                                        +============================================================+
+                                        |                                                            |
+                                        |                        ANULAR MULTA                        |
+                                        |                                                            |
+                                        +------------------------------------------------------------+
+                                        |                                                            |
+                                        |    1. Por exceder el tiempo permitido           3,00 €     |
+                                        |                                                            |
+                                        |    2. Por carecer de ticket                     6,00 €     |
+                                        |                                                            |
+                                        |    3. Volver al menú principal                             |
+                                        |                                                            |
+                                        +============================================================+
+                                """); // pinta el menu con las opciones
 
+                        // Lee la opcion elegida por el usuario
 
+                        opcion = Integer.parseInt(IO.readln("Elija una opción para continuar (1 - 3): "));
 
-                } while (!ticketMultaCorrecto);
+                        if (opcion < 1 || opcion > 3) IO.println("Opción no valida. Tiene que estar entre 1 y 3");
 
+                    } while (opcion < 1 || opcion > 3);
 
+                    boolean anularMulta = false;
+                    BigDecimal precioMulta = BigDecimal.valueOf(0);
+                    String motivo = "";
 
-                volverMenuPrincipal = false; // Reseteamos la variable antes de entrar al bucle
+                    switch (opcion) {
 
-                do {
+                        case 1: // Multa por exceder el tiempo permitido.
+                            precioMulta = BigDecimal.valueOf(3);
+                            anularMulta = true;
+                            motivo = "Tiempo excedido";
+                            break;
 
-                    IO.println("""
-                
-                """);
+                        case 2: // Multa por carecer de ticket.
+                            precioMulta = BigDecimal.valueOf(6);
+                            anularMulta = true;
+                            motivo = "Sin ticket";
+                            break;
 
+                        case 3: // Volver al menú principal.
+                            volverMenuPrincipal = true;
+
+                            for (int i = 0; i < 100; i++) {
+                                IO.println(" ");
+                            }
+                            break;
+
+                        default:
+                            IO.println("Esa opción no es valida. Tiene que estar entre 1 y 3");
+                    }
+
+                    if (anularMulta) { // Iniciamos el proceso de cancelar la multa si el usuario lo ha seleccionado.
+                        if (opcion == 1) { // Si la multa es por exceso de tiempo, pedimos al usuario introducir el número del ticket.
+
+                            boolean numCorrecto = false;
+                            String numTicket;
+
+                            do {
+                                for (int i = 0; i < 100; i++) {
+                                    IO.println(" ");
+                                }
+
+                                numTicket = IO.readln("Introduce el número del ticket, o 'X' para cancelar la operación: ");
+
+                                if (numTicket.equalsIgnoreCase("X")) { // Si el usuario cancela la anulación.
+                                    volverMenuPrincipal = true;
+
+                                    for (int i = 0; i < 100; i++) { // Limpiamos la pantalla.
+                                        IO.println(" ");
+                                    }
+                                } else if (numTicket.length() == 12) { // Que tenga la longitud exacta.
+                                    int posicionAbecedario, numBaseTicket;
+                                    numBaseTicket = Integer.parseInt(numTicket.substring(3, 9));
+                                    posicionAbecedario = (numBaseTicket * 7) % 26;
+                                    char letraControl = ABECEDARIO.charAt(posicionAbecedario);
+
+                                    if (numTicket.startsWith("MA-") && (numTicket.charAt(10) == 'R' || numTicket.charAt(11) == 'X') && numTicket.charAt(11) == letraControl) {
+                                        numCorrecto = true;
+                                    } else IO.readln("ERROR: Código incorrecto. Pulsa enter para volver a intentarlo.");
+
+                                } else IO.readln("ERROR: Código incorrecto. Pulsa enter para volver a intentarlo.");
+
+                            } while (!numCorrecto && !volverMenuPrincipal);
+
+                        }
+
+                        if (!volverMenuPrincipal) {
+                            BigDecimal dineroIntroducido;
+                            int numBaseTicket = 0, posicionAbecedario = 0;
+                            String identificadorTicket, importePagado;
+                            char letraControl;
+                            LocalDateTime fechaMulta = LocalDateTime.now();
+
+                            do {
+
+                                for (int i = 0; i < 100; i++) {
+                                    IO.println(" ");
+                                }
+
+                                dineroIntroducido = BigDecimal.valueOf(Double.parseDouble(IO.readln
+                                        ("Introduzca %.2f € para anular la multa: ".formatted(precioMulta)).replace(',', '.')));
+
+                                if (dineroIntroducido.compareTo(precioMulta) < 0) { // Si se introduce dinero insuficiente.
+                                    IO.readln("ERROR: Cantidad insuficiente. Pulsa enter para volver a intentarlo.");
+                                }
+                            } while (dineroIntroducido.compareTo(precioMulta) < 0);
+
+                            // A partir de aquí empieza la lógica de generar el número de ticket de multa.
+
+                            // Cogemos las horas y minutos del inicio del ticket y lo juntamos, eso será el número base de número
+                            // de ticket
+
+                            numBaseTicket = (fechaMulta.getHour() * 10000) + (fechaMulta.getMinute() * 100) + (fechaMulta.getSecond());
+
+                            // Multiplicamos numBaseTicket por 7 y luego lo dividimos por 26 (asi el resto dará un número de 0 a 25,
+                            // número de letras que tenemos en ABECEDARIO
+
+                            posicionAbecedario = (numBaseTicket * 7) % 26;
+
+                            // buscamos esa posicion en ABECEDARIO
+
+                            letraControl = ABECEDARIO.charAt(posicionAbecedario);
+
+                            // Para el número de ticket, añadimos una T por exceder el tiempo y una N por no tener ticket.
+
+                            if (opcion == 1) {
+                                identificadorTicket = ("MU-" + numBaseTicket + "-T" + letraControl);
+
+                            } else {
+                                identificadorTicket = ("MU-" + numBaseTicket + "-N" + letraControl);
+                            }
+
+                            for (int i = 0; i < 100; i++) {
+                                IO.println(" ");
+                            }
+
+                            contadorMultas++;
+                            contadorIngresosMultas = contadorIngresosMultas.add(dineroIntroducido);
+
+                            IO.println("¡Operación completada!");
+                            IO.print("Imprimiendo ticket de anulación de multa");
+
+                            try {
+                                for (int i = 0; i < 3; i++) {
+                                    Thread.sleep(800);
+                                    IO.print(".");
+                                }
+                                Thread.sleep(800);
+                            } catch (InterruptedException e) {
+                                throw new RuntimeException(e);
+                            }
+
+                            IO.println();
+
+                            // Preparamos las variables que vamos a necesitar para pintar el ticket de anulación de multa
+
+                            importePagado = "%.2f €".formatted(dineroIntroducido);
+
+                            // Mostramos el ticket.
+
+                            IO.readln("""
+                    
+                             +=======================================+
+                             |        AYUNTAMIENTO DE MARTOS         |
+                             |      Plaza de la Fuente Nueva, 1      |
+                             |          23600 Martos (Jaén)          |
+                             +=======================================+
+                             |       ZONA AZUL - ANULAR MULTA        |
+                             +---------------------------------------+
+                             | Ticket n.:     %-22s |
+                             | Motivo:        %-22s |
+                             | Importe:       %-22s |
+                             +=======================================+
+                    
+                    Pulsa enter para volver al menú principal"""
+                                    .formatted(identificadorTicket, motivo, importePagado));
+
+                            volverMenuPrincipal = true; // Forzamos la salida del bucle.
+
+                            for (int i = 0; i < 100; i++) {
+                                IO.println(" ");
+                            }
+                        }
+                    }
                 } while (!volverMenuPrincipal);
             }
+
+                // Preguntamos cuál es el identificador del ticket y validamos que haya sido producida por nuestro parquímetro
+
 
             case 3 -> {
                 // Hacer operaciones de consultar fecha y hora actual, tarifas y horarios
 
-                // Limipiamos la pantalla
+                // Limpiamos la pantalla
 
                 for (int i = 0; i < 100; i++) {
                     IO.println("");
@@ -509,7 +675,6 @@ void main() {
                 String hora = ahora.format(formatoHora);
 
                 IO.println("""
-            
                     +============================================================+
                     |                                                            |
                     |                     FECHA Y HORA ACTUAL                    |
@@ -521,7 +686,7 @@ void main() {
                     |                                                            |
                     +============================================================+
             """.formatted(fecha, hora)); // He calculado los espacios que tengo que dejar a cada lado para que
-                // la fecha y hora esten centrados en el marco y entre ellos
+                // la fecha y hora estén centrados en el marco y entre ellos
 
                 // CONSULTAR TARIFAS
 
@@ -530,20 +695,19 @@ void main() {
                 String noRes1 = "0,25 €", noRes2 = "0,45 €", noRes3 = "0,85 €", noRes4 = "1,25 €", noRes5 = "1,70 €";
                 String res1 = "0,10 €", res2 = "0,20 €", res3 = "0,40 €", res4 = "0,60 €", res5 = "0,80 €";
 
-                // Las he usado aquí como String, ya que me venía mejor para centrarlas en el marco, más facil. Además, como
+                // Las he usado aquí como String, ya que me venía mejor para centrarlas en el marco, más fácil. Además, como
                 // en esta pantalla no se van a hacer cálculos, solo mostrar datos, sería más cómodo.
 
                 // Pintar las tarifas
 
                 IO.println("""
-                
                 +============================================================+
                 |                                                            |
                 |                          TARIFAS                           |
                 |                                                            |
                 +------------------------------------------------------------+
                 |                                                            |
-                |     DURACION        NO RESIDENTES        RESIDENTES        |
+                |     DURACIÓN        NO RESIDENTES        RESIDENTES        |
                 |                                                            |
                 +------------------------------------------------------------+
                 |                                                            |
@@ -563,7 +727,6 @@ void main() {
                 // CONSULTAR HORARIOS
 
                 IO.println("""
-                
                 +============================================================+
                 |                                                            |
                 |                          HORARIOS                          |
@@ -578,7 +741,7 @@ void main() {
         """); // Aquí simplemente he añadido los datos para visualizarlos
 
 //                IO.println(");
-                IO.readln("Pulse ENTER para volver al menú principal");
+                IO.readln("Pulse ENTER para volver al menú principal.");
 
                 for (int i = 0; i < 100; i++) {
                     IO.println("");
@@ -618,12 +781,11 @@ void main() {
 
                 } while (!usuarioTeclado.equals(USUARIO) || !claveTeclado.equals(CLAVE));
 
-                // El programa espera a que el usuario pulse enter para continuar con la ejecucion
+                // El programa espera a que el usuario pulse enter para continuar con la ejecución
 
                 IO.readln("Pulse ENTER para continuar ");
 
-                // limpiamos pantalla
-
+                // Limpiamos pantalla
                 for (int i = 0; i < 100; i++) {
                     IO.println("");
                 }
@@ -660,9 +822,9 @@ void main() {
 
                         // Lee la opcion elegida por el usuario
 
-                        opcion = Integer.parseInt(IO.readln("Elija una opcion para continuar (1 - 4): "));
+                        opcion = Integer.parseInt(IO.readln("Elija una opción para continuar (1 - 4): "));
 
-                        if (opcion < 1 || opcion > 4) IO.println("Opcion no valida. Tiene que estar entre 1 y 4");
+                        if (opcion < 1 || opcion > 4) IO.println("Opción no valida. Tiene que estar entre 1 y 4");
 
 
                     } while (opcion < 1 || opcion > 4);
@@ -670,11 +832,10 @@ void main() {
                     switch (opcion) {
 
                         case 1 -> {
-                            // Hacer operaciones de obtener ticket
+                            // Dinero ingresado en tickets y tickets generados
 
                             String ingresosFormateados = "%.2f €".formatted(contadorIngresos);
                             IO.println("""
-                                            
                                             +===================================================+
                                             |  Dinero ingresado en tickets y tickets generados  |
                                             +---------------------------------------------------+
@@ -693,20 +854,36 @@ void main() {
                         }
 
                         case 2 -> {
-                            // Hacer las operaciones de anular multa
-                        }
+                            // Dinero ingresado por multas y multas anuladas
 
-                        case 3 -> {
-                            // Hacer operaciones de consultar fecha y hora actual, tarifas y horarios
+                            String ingresosFormateados = "%.2f €".formatted(contadorIngresosMultas);
+                            IO.println("""
+                                            +===================================================+
+                                            |  Dinero ingresado por multas y multas anuladas    |
+                                            +---------------------------------------------------+
+                                            | Total recaudado:   %-30s |
+                                            | Multas anuladas  : %-30d |
+                                            +===================================================+
+                                    """.formatted(ingresosFormateados, contadorMultas));
 
-                            confirmacionApagado = IO.readln("¿Está seguro de que quiere apagar el software? (s/n) ");
+                            IO.println();
 
-                            if (confirmacionApagado.equals("s")) apagar = true;
+                            IO.readln("Pulse ENTER para volver al Menú de Administrador");
 
                             for (int i = 0; i < 100; i++) {
                                 IO.println(" ");
                             }
+                        }
 
+                        case 3 -> {
+                            // Apagar el software
+
+                            confirmacionApagado = IO.readln("¿Está seguro de que quiere apagar el software? (S/N) ");
+
+                            if (confirmacionApagado.equalsIgnoreCase("s")) {
+                                apagar = true;
+                                IO.println("Apagando el sistema...");
+                            }
                         }
 
                         case 4 -> {
@@ -721,7 +898,7 @@ void main() {
                 } while (!volverMenuPrincipal && !apagar);
             }
 
-            default -> IO.println("Esa opcion no es valida. Tiene que estar entre 1 y 4");
+            default -> IO.println("Esa opción no es valida. Tiene que estar entre 1 y 4");
 
         }
     } while (!apagar);
