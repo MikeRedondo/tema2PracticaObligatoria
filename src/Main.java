@@ -540,7 +540,7 @@ void main() {
                                     posicionAbecedario = (numBaseTicket * 7) % 26;
                                     char letraControl = ABECEDARIO.charAt(posicionAbecedario);
 
-                                    if (numTicket.startsWith("MA-") && (numTicket.charAt(10) == 'R' || numTicket.charAt(11) == 'X') && numTicket.charAt(11) == letraControl) {
+                                    if (numTicket.startsWith("MA-") && (numTicket.charAt(10) == 'R' || numTicket.charAt(10) == 'X') && numTicket.charAt(11) == letraControl) {
                                         numCorrecto = true;
                                     } else IO.readln("ERROR: Código incorrecto. Pulsa enter para volver a intentarlo.");
 
@@ -869,7 +869,12 @@ void main() {
                                 if (confirmacionApagado.equalsIgnoreCase("s")) {
                                     apagar = true;
                                     IO.println("Apagando el sistema...");
+                                } else if (confirmacionApagado.equalsIgnoreCase("n")){
+                                    for (int i = 0; i < 100; i++) { // Limpiamos la pantalla
+                                        IO.println("");
+                                    }
                                 } else {
+                                    IO.readln("ERROR: Respuesta inválida. Pulsa enter para volver al menú de administrador.");
                                     for (int i = 0; i < 100; i++) { // Limpiamos la pantalla
                                         IO.println("");
                                     }
