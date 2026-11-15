@@ -346,10 +346,12 @@ void main() {
 
                         // A partir de aquí empieza la lógica de generar el número de ticket
 
+                        LocalDateTime fechaTicket = LocalDateTime.now();
+
                         // Cogemos las horas y minutos del inicio del ticket y lo juntamos, eso será el número base de número
                         // de ticket
 
-                        numBaseTicket = (horaInicio * 10000) + (minutoInicio * 100) + (segundoInicio);
+                        numBaseTicket = (fechaTicket.getHour() * 10000) + (fechaTicket.getMinute() * 100) + (fechaTicket.getSecond());
 
                         // Multiplicamos numBaseTicket por 7 y luego lo dividimos por 26 (asi el resto dará un número de 0 a 25,
                         // número de letras que tenemos en ABECEDARIO
@@ -362,7 +364,7 @@ void main() {
 
                         // Añadimos un 0 antes de numBaseTicket si la hora es un solo dígito para que todos los códigos tengan
                         // la misma longitud.
-                        if (horaInicio < 10) identificadorTicket = "MA-0" + numBaseTicket;
+                        if (fechaTicket.getHour() < 10) identificadorTicket = "MA-0" + numBaseTicket;
                         else identificadorTicket = "MA-" + numBaseTicket;
 
                         // Para el número de ticket, añadimos una R para residentes y una X para no Residentes
@@ -584,14 +586,16 @@ void main() {
 
                             letraControl = ABECEDARIO.charAt(posicionAbecedario);
 
+                            // Añadimos un 0 antes de numBaseTicket si la hora es un solo dígito para que todos los códigos tengan
+                            // la misma longitud.
+                            if (fechaMulta.getHour() < 10) identificadorTicket = "MU-0" + numBaseTicket;
+                            else identificadorTicket = "MU-" + numBaseTicket;
+
                             // Para el número de ticket, añadimos una T por exceder el tiempo y una N por no tener ticket.
 
-                            if (opcion == 1) {
-                                identificadorTicket = ("MU-" + numBaseTicket + "-T" + letraControl);
+                            if (opcion == 1) identificadorTicket = identificadorTicket + "-T" + letraControl;
+                            else identificadorTicket = identificadorTicket + "-N" + letraControl;
 
-                            } else {
-                                identificadorTicket = ("MU-" + numBaseTicket + "-N" + letraControl);
-                            }
 
                             for (int i = 0; i < 100; i++) {
                                 IO.println(" ");
