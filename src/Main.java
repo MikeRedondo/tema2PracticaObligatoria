@@ -1,5 +1,6 @@
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
+
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
@@ -7,10 +8,10 @@ void main() {
 
     // MENU PRINCIPAL
 
-    // DECLARACION DE VARIABLES
+    // DECLARACIÓN DE VARIABLES
 
-    int opcion = 0 ;
-    boolean apagar = false, volverMenuPrincipal = false;
+    int opcion;
+    boolean apagar = false, volverMenuPrincipal;
     int contadorTickets = 0, contadorMultas = 0;
     BigDecimal contadorIngresos = BigDecimal.valueOf(0), contadorIngresosMultas = BigDecimal.valueOf(0);
     final String ABECEDARIO = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"; // De aquí se sacará la letra de control para el número del ticket.
@@ -19,36 +20,38 @@ void main() {
     do {
 
         do {
-
-            opcion = 0;
-
             IO.println("""
-                    +============================================================+
-                    |                                                            |
-                    |          🚗        ZONA AZUL DE MARTOS          🚗         |
-                    |                                                            |
-                    +============================================================+
-                    |                                                            |
-                    |                       MENU PRINCIPAL                       |
-                    |                                                            |
-                    +------------------------------------------------------------+
-                    |                                                            |
-                    |    1. Obtener un ticket                                    |
-                    |                                                            |
-                    |    2. Anular una multa                                     |
-                    |                                                            |
-                    |    3. Consultar fecha y hora actual, tarifas y horarios    |
-                    |                                                            |
-                    |    4. Menú de administrador                                |
-                    |                                                            |
-                    +============================================================+
-            """); // pinta el menu con las opciones
+                            +============================================================+
+                            |                                                            |
+                            |          🚗        ZONA AZUL DE MARTOS          🚗         |
+                            |                                                            |
+                            +============================================================+
+                            |                                                            |
+                            |                       MENU PRINCIPAL                       |
+                            |                                                            |
+                            +------------------------------------------------------------+
+                            |                                                            |
+                            |    1. Obtener un ticket                                    |
+                            |                                                            |
+                            |    2. Anular una multa                                     |
+                            |                                                            |
+                            |    3. Consultar fecha y hora actual, tarifas y horarios    |
+                            |                                                            |
+                            |    4. Menú de administrador                                |
+                            |                                                            |
+                            +============================================================+
+                    """); // pinta el menu con las opciones
 
             // Lee la opcion elegida por el usuario
 
             opcion = Integer.parseInt(IO.readln("Elija una opción para continuar (1 - 4): "));
 
-            if (opcion < 1 || opcion > 4) IO.println("Opción no valida. Tiene que estar entre 1 y 4");
+            if (opcion < 1 || opcion > 4) {
+                IO.readln("Opción invalida. Pulsa enter para volver a intentarlo.");
+                for (int i = 0; i < 100; i++) { // Limpiamos la pantalla.
+                    IO.println("");
+                }
+            }
 
 
         } while (opcion < 1 || opcion > 4);
@@ -59,10 +62,10 @@ void main() {
                 // Hacer operaciones de obtener ticket
 
                 // Declaramos e inicializamos variables.
-                char respuesta = 'X', letraControl;
+                char respuesta, letraControl;
                 boolean preguntaTerminada = false, residente = false;
                 LocalDateTime inicioTicket = null, finTicket = null;
-                int numBaseTicket = 0, posicionAbecedario = 0;
+                int numBaseTicket, posicionAbecedario;
                 String identificadorTicket, importePagado;
 
 
@@ -107,7 +110,6 @@ void main() {
                 } while (!preguntaTerminada);
 
                 // Reiniciamos las variables que vamos a reutilizar.
-                respuesta = 'X';
                 preguntaTerminada = false;
 
                 // Extraemos de la fecha y hora de inicio todas las variables necesarias.
@@ -135,11 +137,6 @@ void main() {
                 String inicioTicketFormateado = "%02d:%02d:%02d del %02d-%02d-%d, %s"
                         .formatted(horaInicio, minutoInicio, segundoInicio, diaMesInicio, mesInicio, anioInicio,
                                 textoDiaSemanaInicio);
-
-                // Fecha y hora de la obtención del ticket en formato fácil de leer. Lo necesitamos para la
-                // impresión del ticket final, ya que la hora de inicio puede ser modificada más adelante.
-
-                String obtencionTicketFormateado = inicioTicketFormateado;
 
                 // Preguntamos si el usuario es residente.
                 do {
@@ -180,26 +177,26 @@ void main() {
                     }
 
                     IO.println("""
-            
-                +===========================================================================+
-                |                            TARIFAS Y HORARIOS                             |
-                +---------------------------------------------------------------------------+
-                |  TARIFA    DURACIÓN    | HORARIOS        | MAÑANAS       | TARDES         |
-                +---------------------------------------------------------------------------+
-                |  %5.2f €   00:15:00    | Lunes a viernes | 09:00 - 14:00 | 17:00 - 21:00  |
-                |  %5.2f €   00:29:50    | Sábados         | 09:00 - 14:00 |                |
-                |  %5.2f €   00:59:31    |                                                  |
-                |  %5.2f €   01:29:12    | Fecha y hora actual:                             |
-                |  %5.2f €   02:00:00    | %-47s  |
-                +===========================================================================+
-            """.formatted(precioTramo1, precioTramo2, precioTramo3, precioTramo4, precioTramo5, inicioTicketFormateado));
+                            
+                                +===========================================================================+
+                                |                            TARIFAS Y HORARIOS                             |
+                                +---------------------------------------------------------------------------+
+                                |  TARIFA    DURACIÓN    | HORARIOS        | MAÑANAS       | TARDES         |
+                                +---------------------------------------------------------------------------+
+                                |  %5.2f €   00:15:00    | Lunes a viernes | 09:00 - 14:00 | 17:00 - 21:00  |
+                                |  %5.2f €   00:29:50    | Sábados         | 09:00 - 14:00 |                |
+                                |  %5.2f €   00:59:31    |                                                  |
+                                |  %5.2f €   01:29:12    | Fecha y hora actual:                             |
+                                |  %5.2f €   02:00:00    | %-47s  |
+                                +===========================================================================+
+                            """.formatted(precioTramo1, precioTramo2, precioTramo3, precioTramo4, precioTramo5, inicioTicketFormateado));
 
                     // Pedimos el dinero convirtiendo ',' en '.' para evitar un fallo según como el usuario introduzca la cantidad
 
                     dineroIntroducido = BigDecimal.valueOf(Double.parseDouble(IO.readln
                             ("Introduce una cantidad de euros: ").replace(',', '.')));
 
-                    if (dineroIntroducido.compareTo(precioTramo1) < 0 ) { // Si se introduce dinero insuficiente.
+                    if (dineroIntroducido.compareTo(precioTramo1) < 0) { // Si se introduce dinero insuficiente.
                         IO.readln("ERROR: Cantidad insuficiente. Pulsa enter para volver a intentarlo.");
 
                         // Comparamos con cada tramo.
@@ -210,7 +207,7 @@ void main() {
                     } else if (dineroIntroducido.compareTo(precioTramo4) < 0) {
                         duracionTicketSegundos = SEGUNDOS_TRAMO_3;
                     } else if (dineroIntroducido.compareTo(precioTramo5) < 0) {
-                        duracionTicketSegundos = SEGUNDOS_TRAMO_4;;
+                        duracionTicketSegundos = SEGUNDOS_TRAMO_4;
                     } else {
                         duracionTicketSegundos = SEGUNDOS_TRAMO_5;
                     }
@@ -235,7 +232,7 @@ void main() {
                             inicioTicket = inicioTicket.withHour(17).withMinute(0).withSecond(0); // Forzamos a que el ticket empiece a las 17 de la tarde.
                             finTicket = inicioTicket.plusSeconds(duracionTicketSegundos);
 
-                        } else if (horaInicio < 21){ // Horario de tardes.
+                        } else if (horaInicio < 21) { // Horario de tardes.
                             finTicket = inicioTicket.plusSeconds(duracionTicketSegundos);
                             // Si el ticket terminase después del horario de tardes, nos saltamos las 12 horas hasta el horario de mañanas del día siguiente.
                             if (finTicket.getHour() >= 21) finTicket = finTicket.plusHours(12);
@@ -320,7 +317,6 @@ void main() {
                 String finTicketFormateado = "%02d:%02d:%02d del %02d-%02d-%d, %s".formatted(horaFin, minutoFin, segundoFin, diaMesFin, mesFin, anioFin, textoDiaSemanaFin);
 
                 // Reiniciamos las variables que vamos a reutilizar.
-                respuesta = 'X';
                 preguntaTerminada = false;
 
                 // Pedimos al usuario confirmar la operación.
@@ -330,9 +326,9 @@ void main() {
                     }
 
                     IO.println("""
-                Dinero introducido:          %.2f €
-                Inicio de estacionamiento:   %s
-                Fin de estacionamiento:      %s""".formatted(dineroIntroducido, inicioTicketFormateado, finTicketFormateado));
+                            Dinero introducido:          %.2f €
+                            Inicio de estacionamiento:   %s
+                            Fin de estacionamiento:      %s""".formatted(dineroIntroducido, inicioTicketFormateado, finTicketFormateado));
 
                     respuesta = IO.readln("\n¿Confirmas la operación? (S/N) ").charAt(0);
 
@@ -395,27 +391,27 @@ void main() {
                         // Mostramos el ticket.
 
                         IO.readln("""
-                    
-                             +=======================================+
-                             |        AYUNTAMIENTO DE MARTOS         |
-                             |      Plaza de la Fuente Nueva, 1      |
-                             |          23600 Martos (Jaén)          |
-                             +=======================================+
-                             |      ZONA AZUL - ESTACIONAMIENTO      |
-                             +---------------------------------------+
-                             | Ticket n.:     %-22s |
-                             | Emitido el:    %-22s |
-                             | Hora inicio:   %-22s |
-                             +---------------------------------------+
-                             | Importe:       %-22s |
-                             | Vence el día:  %-22s |
-                             | Hora de fin:   %-22s |
-                             +=======================================+
-                             |     CONSERVE ESTE TICKET VISIBLE      |
-                             |         GRACIAS POR SU VISITA         |
-                             +=======================================+
-                    
-                    Pulsa enter para volver al menú principal"""
+                                
+                                         +=======================================+
+                                         |        AYUNTAMIENTO DE MARTOS         |
+                                         |      Plaza de la Fuente Nueva, 1      |
+                                         |          23600 Martos (Jaén)          |
+                                         +=======================================+
+                                         |      ZONA AZUL - ESTACIONAMIENTO      |
+                                         +---------------------------------------+
+                                         | Ticket n.:     %-22s |
+                                         | Emitido el:    %-22s |
+                                         | Hora inicio:   %-22s |
+                                         +---------------------------------------+
+                                         | Importe:       %-22s |
+                                         | Vence el día:  %-22s |
+                                         | Hora de fin:   %-22s |
+                                         +=======================================+
+                                         |     CONSERVE ESTE TICKET VISIBLE      |
+                                         |         GRACIAS POR SU VISITA         |
+                                         +=======================================+
+                                
+                                Pulsa enter para volver al menú principal"""
                                 .formatted(identificadorTicket, inicioTicketFormateado.substring(13, 23), horaInicioFormateada,
                                         importePagado, finTicketFormateado.substring(13, 23), horaFinFormateada));
 
@@ -457,9 +453,6 @@ void main() {
 
                 do {
                     do {
-
-                        opcion = 0;
-
                         IO.println("""
                                         +============================================================+
                                         |                                                            |
@@ -480,7 +473,12 @@ void main() {
 
                         opcion = Integer.parseInt(IO.readln("Elija una opción para continuar (1 - 3): "));
 
-                        if (opcion < 1 || opcion > 3) IO.println("Opción no valida. Tiene que estar entre 1 y 3");
+                        if (opcion < 1 || opcion > 3) {
+                            IO.readln("Opción invalida. Pulsa enter para volver a intentarlo.");
+                            for (int i = 0; i < 100; i++) { // Limpiamos la pantalla.
+                                IO.println("");
+                            }
+                        }
 
                     } while (opcion < 1 || opcion > 3);
 
@@ -511,7 +509,10 @@ void main() {
                             break;
 
                         default:
-                            IO.println("Esa opción no es valida. Tiene que estar entre 1 y 3");
+                            IO.readln("Opción invalida. Pulsa enter para volver a intentarlo.");
+                            for (int i = 0; i < 100; i++) { // Limpiamos la pantalla.
+                                IO.println("");
+                            }
                     }
 
                     if (anularMulta) { // Iniciamos el proceso de cancelar la multa si el usuario lo ha seleccionado.
@@ -551,7 +552,7 @@ void main() {
 
                         if (!volverMenuPrincipal) {
                             BigDecimal dineroIntroducido;
-                            int numBaseTicket = 0, posicionAbecedario = 0;
+                            int numBaseTicket, posicionAbecedario;
                             String identificadorTicket, importePagado;
                             char letraControl;
                             LocalDateTime fechaMulta = LocalDateTime.now();
@@ -626,20 +627,20 @@ void main() {
                             // Mostramos el ticket.
 
                             IO.readln("""
-                    
-                             +=======================================+
-                             |        AYUNTAMIENTO DE MARTOS         |
-                             |      Plaza de la Fuente Nueva, 1      |
-                             |          23600 Martos (Jaén)          |
-                             +=======================================+
-                             |       ZONA AZUL - ANULAR MULTA        |
-                             +---------------------------------------+
-                             | Ticket n.:     %-22s |
-                             | Motivo:        %-22s |
-                             | Importe:       %-22s |
-                             +=======================================+
-                    
-                    Pulsa enter para volver al menú principal"""
+                                    
+                                             +=======================================+
+                                             |        AYUNTAMIENTO DE MARTOS         |
+                                             |      Plaza de la Fuente Nueva, 1      |
+                                             |          23600 Martos (Jaén)          |
+                                             +=======================================+
+                                             |       ZONA AZUL - ANULAR MULTA        |
+                                             +---------------------------------------+
+                                             | Ticket n.:     %-22s |
+                                             | Motivo:        %-22s |
+                                             | Importe:       %-22s |
+                                             +=======================================+
+                                    
+                                    Pulsa enter para volver al menú principal"""
                                     .formatted(identificadorTicket, motivo, importePagado));
 
                             volverMenuPrincipal = true; // Forzamos la salida del bucle.
@@ -652,7 +653,7 @@ void main() {
                 } while (!volverMenuPrincipal);
             }
 
-                // Preguntamos cuál es el identificador del ticket y validamos que haya sido producida por nuestro parquímetro
+            // Preguntamos cuál es el identificador del ticket y validamos que haya sido producida por nuestro parquímetro
 
 
             case 3 -> {
@@ -679,17 +680,13 @@ void main() {
                 String hora = ahora.format(formatoHora);
 
                 IO.println("""
-                    +============================================================+
-                    |                                                            |
-                    |                     FECHA Y HORA ACTUAL                    |
-                    |                                                            |
-                    +------------------------------------------------------------+
-                    |                                                            |
-                    |                         %s                         |
-                    |                          %s                          |
-                    |                                                            |
-                    +============================================================+
-            """.formatted(fecha, hora)); // He calculado los espacios que tengo que dejar a cada lado para que
+                                +============================================================+
+                                |                     FECHA Y HORA ACTUAL                    |
+                                +------------------------------------------------------------+
+                                |                         %s                         |
+                                |                          %s                          |
+                                +============================================================+
+                        """.formatted(fecha, hora)); // He calculado los espacios que tengo que dejar a cada lado para que
                 // la fecha y hora estén centrados en el marco y entre ellos
 
                 // CONSULTAR TARIFAS
@@ -705,44 +702,29 @@ void main() {
                 // Pintar las tarifas
 
                 IO.println("""
-                +============================================================+
-                |                                                            |
-                |                          TARIFAS                           |
-                |                                                            |
-                +------------------------------------------------------------+
-                |                                                            |
-                |     DURACIÓN        NO RESIDENTES        RESIDENTES        |
-                |                                                            |
-                +------------------------------------------------------------+
-                |                                                            |
-                |     00:15:00           %-6s              %-6s          |
-                |                                                            |
-                |     00:29:50           %-6s              %-6s          |
-                |                                                            |
-                |     00:59:31           %-6s              %-6s          |
-                |                                                            |
-                |     01:29:12           %-6s              %-6s          |
-                |                                                            |
-                |     02:00:00           %-6s              %-6s          |
-                |                                                            |
-                +============================================================+
-        """.formatted(noRes1, res1, noRes2, res2, noRes3, res3, noRes4, res4, noRes5, res5));
+                                +============================================================+
+                                |                          TARIFAS                           |
+                                +------------------------------------------------------------+
+                                |     DURACIÓN        NO RESIDENTES        RESIDENTES        |
+                                +------------------------------------------------------------+
+                                |     00:15:00           %-6s              %-6s          |
+                                |     00:29:50           %-6s              %-6s          |
+                                |     00:59:31           %-6s              %-6s          |
+                                |     01:29:12           %-6s              %-6s          |
+                                |     02:00:00           %-6s              %-6s          |
+                                +============================================================+
+                        """.formatted(noRes1, res1, noRes2, res2, noRes3, res3, noRes4, res4, noRes5, res5));
 
                 // CONSULTAR HORARIOS
 
                 IO.println("""
-                +============================================================+
-                |                                                            |
-                |                          HORARIOS                          |
-                |                                                            |
-                +------------------------------------------------------------+
-                |                                                            |
-                |     Lunes a viernes   09:00 – 14:00  y  17:00 – 21:00      |
-                |                                                            |
-                |     Sábado            09:00 – 14:00                        |
-                |                                                            |
-                +============================================================+
-        """); // Aquí simplemente he añadido los datos para visualizarlos
+                                +============================================================+
+                                |                          HORARIOS                          |
+                                +------------------------------------------------------------+
+                                |     Lunes a viernes   09:00 – 14:00  y  17:00 – 21:00      |
+                                |     Sábado            09:00 – 14:00                        |
+                                +============================================================+
+                        """); // Aquí simplemente he añadido los datos para visualizarlos
 
 //                IO.println(");
                 IO.readln("Pulse ENTER para volver al menú principal.");
@@ -755,155 +737,170 @@ void main() {
 
             case 4 -> {
 
-                // Limpiamos la pantalla
-
-                for (int i = 0; i < 100; i++) {
-                    IO.println("");
-                }
-
-                // Hacer operaciones del menu de administrador
-
-
-                final String USUARIO = "ControladorMartos";
-                final String CLAVE = "1234"; //V9#mQ2!xR7;
-                String confirmacionApagado = "";
-
-                String usuarioTeclado = "", claveTeclado = "";
-
-                opcion = 0;
-
-                // 1. Pedimos usuario y contraseña para poder acceder al menu administrador
-
-                do { // el bucle se repite mientras el usuario o clave no sean correctas
-                    usuarioTeclado = IO.readln("Introduzca Usuario: ");
-                    claveTeclado = IO.readln("Introduzca Clave: ");
-
-                    if (!usuarioTeclado.equals(USUARIO) || !claveTeclado.equals(CLAVE)) {
-                        IO.println("Usuario o clave incorrectos. Vuelva a intentarlo");
-
-                    } else IO.println("Identificación correcta. Puede acceder al menú administrador.");
-
-                } while (!usuarioTeclado.equals(USUARIO) || !claveTeclado.equals(CLAVE));
-
-                // El programa espera a que el usuario pulse enter para continuar con la ejecución
-
-                IO.readln("Pulse ENTER para continuar ");
-
-                // Limpiamos pantalla
-                for (int i = 0; i < 100; i++) {
-                    IO.println("");
-                }
-
-                // Mostramos el menú administrador
-
                 volverMenuPrincipal = false; // Reseteamos la variable
+                boolean administrador = false;
 
                 do {
-                    do {
+                    if (!administrador) {
+                        do {
+                            for (int i = 0; i < 100; i++) { // Limpiamos la pantalla
+                                IO.println("");
+                            }
 
-                        IO.println("""
-                                        +============================================================+
-                                        |                                                            |
-                                        |                     MENÚ ADMINISTRADOR                     |
-                                        |                                                            |
-                                        +============================================================+
-                                        |                                                            |
-                                        |                      ELIJA UNA OPCIÓN                      |
-                                        |                                                            |
-                                        +------------------------------------------------------------+
-                                        |                                                            |
-                                        |    1. Dinero ingresado en tickets y tickets generados      |
-                                        |                                                            |
-                                        |    2. Dinero ingresado por multas y multas anuladas        |
-                                        |                                                            |
-                                        |    3. Apagar el software                                   |
-                                        |                                                            |
-                                        |    4. Volver al menú principal                             |
-                                        |                                                            |
-                                        +============================================================+
-                                
-                                """); // pinta el menu con las opciones
+                            // Declaramos las variables para acceder al menú de administrador
+                            final String USUARIO = "ControladorMartos";
+                            final String CLAVE = "1234";
+                            String usuarioTeclado, claveTeclado;
 
-                        // Lee la opcion elegida por el usuario
+                            // 1. Pedimos usuario y contraseña para poder acceder al menu administrador. Si falla, volvemos al menú principal.
+                            usuarioTeclado = IO.readln("Introduzca Usuario: ");
+                            claveTeclado = IO.readln("Introduzca Clave: ");
 
-                        opcion = Integer.parseInt(IO.readln("Elija una opción para continuar (1 - 4): "));
+                            if (!usuarioTeclado.equals(USUARIO) || !claveTeclado.equals(CLAVE)) {
+                                IO.readln("Acceso denegado. Pulse enter para volver al menú principal.");
+                                volverMenuPrincipal = true;
+                                for (int i = 0; i < 100; i++) { // Limpiamos la pantalla.
+                                    IO.println(" ");
+                                }
+                            } else {
+                                // El programa espera a que el usuario pulse enter para continuar con la ejecución
+                                IO.readln("Acceso permitido. Pulse enter para acceder al menú de administrador.");
+                                administrador = true;
+                                for (int i = 0; i < 100; i++) { // Limpiamos pantalla
+                                    IO.println("");
+                                }
+                            }
+                        } while (!volverMenuPrincipal && !administrador);
+                    }
 
-                        if (opcion < 1 || opcion > 4) IO.println("Opción no valida. Tiene que estar entre 1 y 4");
-
-
-                    } while (opcion < 1 || opcion > 4);
-
-                    switch (opcion) {
-
-                        case 1 -> {
-                            // Dinero ingresado en tickets y tickets generados
-
-                            String ingresosFormateados = "%.2f €".formatted(contadorIngresos);
+                    if (administrador) {
+                        do {
+                            // Mostramos el menú administrador
                             IO.println("""
-                                            +===================================================+
-                                            |  Dinero ingresado en tickets y tickets generados  |
-                                            +---------------------------------------------------+
-                                            | Total recaudado:   %-30s |
-                                            | Tickets generados: %-30d |
-                                            +===================================================+
-                                    """.formatted(ingresosFormateados, contadorTickets));
+                                            +============================================================+
+                                            |                                                            |
+                                            |                     MENÚ ADMINISTRADOR                     |
+                                            |                                                            |
+                                            +============================================================+
+                                            |                                                            |
+                                            |                      ELIJA UNA OPCIÓN                      |
+                                            |                                                            |
+                                            +------------------------------------------------------------+
+                                            |                                                            |
+                                            |    1. Dinero ingresado en tickets y tickets generados      |
+                                            |                                                            |
+                                            |    2. Dinero ingresado por multas y multas anuladas        |
+                                            |                                                            |
+                                            |    3. Apagar el software                                   |
+                                            |                                                            |
+                                            |    4. Volver al menú principal                             |
+                                            |                                                            |
+                                            +============================================================+
+                                    
+                                    """); // pinta el menu con las opciones
 
-                            IO.println();
+                            // Lee la opcion elegida por el usuario
 
-                            IO.readln("Pulse ENTER para volver al Menú de Administrador");
+                            opcion = Integer.parseInt(IO.readln("Elija una opción para continuar (1 - 4): "));
 
-                            for (int i = 0; i < 100; i++) {
-                                IO.println(" ");
+                            if (opcion < 1 || opcion > 4) {
+                                IO.readln("Opción invalida. Pulsa enter para volver a intentarlo.");
+                                for (int i = 0; i < 100; i++) { // Limpiamos la pantalla.
+                                    IO.println("");
+                                }
                             }
-                        }
 
-                        case 2 -> {
-                            // Dinero ingresado por multas y multas anuladas
 
-                            String ingresosFormateados = "%.2f €".formatted(contadorIngresosMultas);
-                            IO.println("""
-                                            +===================================================+
-                                            |  Dinero ingresado por multas y multas anuladas    |
-                                            +---------------------------------------------------+
-                                            | Total recaudado:   %-30s |
-                                            | Multas anuladas  : %-30d |
-                                            +===================================================+
-                                    """.formatted(ingresosFormateados, contadorMultas));
+                        } while (opcion < 1 || opcion > 4);
 
-                            IO.println();
+                        switch (opcion) {
 
-                            IO.readln("Pulse ENTER para volver al Menú de Administrador");
+                            case 1 -> {
+                                // Dinero ingresado en tickets y tickets generados
 
-                            for (int i = 0; i < 100; i++) {
-                                IO.println(" ");
+                                String ingresosFormateados = "%.2f €".formatted(contadorIngresos);
+                                IO.println("""
+                                                \n
+                                                +===================================================+
+                                                |  Dinero ingresado en tickets y tickets generados  |
+                                                +---------------------------------------------------+
+                                                | Total recaudado:   %-30s |
+                                                | Tickets generados: %-30d |
+                                                +===================================================+
+                                        """.formatted(ingresosFormateados, contadorTickets));
+
+                                IO.println();
+
+                                IO.readln("Pulse ENTER para volver al Menú de Administrador");
+
+                                for (int i = 0; i < 100; i++) {
+                                    IO.println(" ");
+                                }
                             }
-                        }
 
-                        case 3 -> {
-                            // Apagar el software
+                            case 2 -> {
+                                // Dinero ingresado por multas y multas anuladas
 
-                            confirmacionApagado = IO.readln("¿Está seguro de que quiere apagar el software? (S/N) ");
+                                String ingresosFormateados = "%.2f €".formatted(contadorIngresosMultas);
+                                IO.println("""
+                                                \n
+                                                +===================================================+
+                                                |  Dinero ingresado por multas y multas anuladas    |
+                                                +---------------------------------------------------+
+                                                | Total recaudado:   %-30s |
+                                                | Multas anuladas  : %-30d |
+                                                +===================================================+
+                                        """.formatted(ingresosFormateados, contadorMultas));
 
-                            if (confirmacionApagado.equalsIgnoreCase("s")) {
-                                apagar = true;
-                                IO.println("Apagando el sistema...");
+                                IO.println();
+
+                                IO.readln("Pulse ENTER para volver al Menú de Administrador");
+
+                                for (int i = 0; i < 100; i++) {
+                                    IO.println(" ");
+                                }
                             }
-                        }
 
-                        case 4 -> {
-                            volverMenuPrincipal = true;
+                            case 3 -> {
+                                // Apagar el software
 
-                            for (int i = 0; i < 100; i++) {
-                                IO.println(" ");
+                                String confirmacionApagado = IO.readln("¿Está seguro de que quiere apagar el software? (S/N) ");
+
+                                if (confirmacionApagado.equalsIgnoreCase("s")) {
+                                    apagar = true;
+                                    IO.println("Apagando el sistema...");
+                                } else {
+                                    for (int i = 0; i < 100; i++) { // Limpiamos la pantalla
+                                        IO.println("");
+                                    }
+                                }
+                            }
+
+                            case 4 -> {
+                                volverMenuPrincipal = true;
+
+                                for (int i = 0; i < 100; i++) { // Limpiamos la pantalla.
+                                    IO.println(" ");
+                                }
+                            }
+
+                            default -> {
+                                IO.readln("Opción invalida. Pulsa enter para volver a intentarlo.");
+                                for (int i = 0; i < 100; i++) { // Limpiamos la pantalla.
+                                    IO.println("");
+                                }
                             }
                         }
                     }
-
                 } while (!volverMenuPrincipal && !apagar);
             }
 
-            default -> IO.println("Esa opción no es valida. Tiene que estar entre 1 y 4");
-
+            default -> {
+                IO.readln("Opción invalida. Pulsa enter para volver a intentarlo.");
+                for (int i = 0; i < 100; i++) { // Limpiamos la pantalla.
+                    IO.println("");
+                }
+            }
         }
     } while (!apagar);
 
